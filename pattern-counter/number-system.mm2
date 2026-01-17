@@ -1,0 +1,36 @@
+
+;; Addition is just adding S and brackets
+
+
+
+(number A (S (S (S(0)))))
+(number B (S (S (S(0)))))
+
+
+
+
+
+(exec ADD
+
+    (, 
+        (number A (S $x))
+        (number B $y)
+        (exec ADD $p $t)
+    )
+    (O
+        (+ (exec ADD $p $t))
+        (- (number B $y))
+        (+ (number B (S $y)))
+        (- (number A (S $x)))
+        (+ (number A $x))
+
+    )
+
+)
+
+
+
+
+
+
+
