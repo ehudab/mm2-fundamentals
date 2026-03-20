@@ -1,0 +1,59 @@
+;; Walk the items of an expression and save each one with its parent and position.
+((do-depth-handler $items $parent $position -> $out)
+    (,)
+    (O
+        (pure
+            ($out $head $parent $position)
+            $head
+            (car (' $items))
+        )
+        ;; Go one level down into the first item.
+        (pure
+            (exec 0
+                (,)
+                (O
+                    (pure
+                        (exec 1
+                            (, ((do-depth-handler $head $child 0 -> $out) $src-of-dh $sink-of-dh))
+                            (, (exec 1 $src-of-dh $sink-of-dh))
+                        )
+                        $head
+                        (car (' $items))
+                    )
+                )
+            )
+            $child
+            (collapse_symbol (' ($position $parent)))
+        )
+        ;; Continue with the rest of the items.
+        (pure
+            (exec 0
+                (,)
+                (O
+                    (pure
+                        (exec 1
+                            (, ((do-depth-handler $tail $parent $next-position -> $out) $src-of-dh $sink-of-dh))
+                            (, (exec 1 $src-of-dh $sink-of-dh))
+                        )
+                        $tail
+                        (cdr (' $items))
+                    )
+                )
+            )
+            $next-position
+            (i64_to_string (sum_i64 (i64_from_string $position) (i64_from_string 1)))
+        )
+    )
+)
+
+;; Find every part of an expression and its location.
+((depth-handler $expression -> $out)
+    (, ((do-depth-handler $expression 0 0 -> $out) $src-of-dh $sink-of-dh))
+    (, (exec 1 $src-of-dh $sink-of-dh))
+)
+
+;; Test
+(exec 0
+    (, ((depth-handler (Inheritance Abe (Inheritance (Name Ayele) Be)) -> part-of) $src-of-dh $sink-of-dh))
+    (, (exec 0 $src-of-dh $sink-of-dh))
+)
